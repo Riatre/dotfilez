@@ -70,12 +70,12 @@
 		"syntaxPunctuation": "#D4D4D4",
 
 		"thinkingOff": "darkGray",
-		"thinkingMinimal": "#6e6e6e",
-		"thinkingLow": "#5f87af",
-		"thinkingMedium": "#81a2be",
-		"thinkingHigh": "#b294bb",
-		"thinkingXhigh": "#d183e8",
-		"thinkingMax": "#d3869b",
+		"thinkingMinimal": "darkGray",
+		"thinkingLow": "darkGray",
+		"thinkingMedium": "darkGray",
+		"thinkingHigh": "darkGray",
+		"thinkingXhigh": "darkGray",
+		"thinkingMax": "darkGray",
 
 		"bashMode": "green"
 	},
