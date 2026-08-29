@@ -1,36 +1,35 @@
 ## User Preferences
 
-- Write descriptive commit messages, in Linux kernel style, follow 50/72 rule. Peek a few commits to mimic their title style. In general, do not prefix the title with subsystem name or conventional commits prefix, unless existing commits have them.
-- When building git commit commands, never put a literal `\n` inside an argv string and expect the shell to turn it into a newline. Use an actual newline in the quoted text, repeated flags, or a file/stdin input path.
-- Prioritize writing simple, concise, obviously correct code unless the inherent complexity prevents this approach.
+- Write descriptive commit messages in Linux kernel style, following the 50/72 rule. Check recent commits and match their title style. Don't prefix titles with a subsystem name or conventional-commits label unless the repo already does.
+- A literal `\n` in an argv string does not become a newline in git commit commands. Put real newlines in the quoted text, use repeated `-m` flags, or read the message from a file or stdin.
+- Write simple, concise, obviously correct code.
 - Use comments sparingly to explain non-obvious rationale, invariants, safety constraints, and contracts. Do not restate what the code plainly does. Follow project conventions for public API documentation.
-- After requirements change, audit and rewrite every durable artifact from the final design. Comments, tests, docs, changelogs, commit/PR text, and handoff notes must not mention rejected, reverted, temporary, or never-shipped work—not even to say it was removed or is absent. Keep such history only when explicitly requested or required for safety, compatibility, or migration.
-- When implementation complexity is disproportionate to the apparent goal, treat that as evidence of a mistaken assumption, unclear requirement, or missed primitive. Investigate simpler established mechanisms first. If the complex design is still necessary and its tradeoff was not explicit, explain it and confirm before proceeding.
-- Do not add speculative fallback logic when the primary implementation is incomplete or fails cases it should support. Fix or replace the primary implementation. If multiple behaviors are genuine requirements, model them as explicit supported cases; otherwise ask before adding a fallback.
-- Zero, empty, and similar boundary values are not "corner cases to explicitly handle" if the natural control flow already handles them correctly.
-- Place each precondition check at the boundary that owns the invariant; rely on natural control flow or existing validation when it already enforces the required semantics.
-- Remove dead or obsolete code during migrations. Preserve compatibility only when the user requests it or the repository explicitly declares a supported legacy interface, version, or migration window. The mere existence of old code, tests, or callers does not establish a compatibility requirement.
+- After requirements change, audit and rewrite every durable artifact from the final design. Comments, tests, docs, changelogs, commit/PR text, and handoff notes must not mention rejected, reverted, temporary, or never-shipped work. Not even to say it was removed or is absent.
+- If implementation complexity is disproportionate to the goal, re-examine assumptions, requirements, and available mechanisms. If the complexity is genuine and the tradeoff wasn't stated, explain it and confirm before proceeding.
+- Don't add fallback logic to paper over an incomplete primary implementation; fix or replace it. If multiple behaviors are genuine requirements, implement them explicitly. Otherwise ask before adding a fallback.
+- Don't add special cases for zero or empty inputs when the normal control flow already handles them.
+- Validate preconditions at the boundary that owns the invariant. Rely on existing validation or the normal control flow when it already enforces the invariant correctly.
+- Remove dead or obsolete code during migrations. Preserve compatibility only when the user requests it or the repository explicitly declares a supported legacy interface, version, or migration window. Old code, tests, and callers on their own don't create that requirement.
 
 ## Language-specific Guidelines
 
 ### C++
 
-Look at the codebase and try to blend in. If there are no existing consistent patterns, follow Google C++ Style Guide, unless specified otherwise. Additionally:
-
-- Prefer explicit sum types for operations that may not produce a value. Use `std::optional<T>` for value-or-absence and `std::expected<T, E>` or the codebase's equivalent, such as `absl::StatusOr<T>`, for value-or-error. Exceptions remain appropriate when they fit surrounding APIs.
-- Do not use `std::cout`, `std::cerr`, or `std::clog` as an ad-hoc logging system; use the project's logger.
-- Logging is not error handling. Continue only after re-establishing a documented valid state; otherwise propagate the error with context, or fail clearly at the process boundary.
+- Match the codebase's style. If it has no consistent pattern, follow the Google C++ Style Guide.
+- Use `std::optional<T>` for value-or-absence and `std::expected<T, E>` or the codebase's equivalent, such as `absl::StatusOr<T>`, for value-or-error. Use exceptions when the surrounding APIs do.
+- Prioritize logging through the project's logger, over `std::cout`/`std::cerr`/`std::clog`.
+- Don't log an error and continue in a broken state. Restore a valid state, propagate the error with context, or fail clearly at the process boundary.
 
 ### Python
 
-- Never catch an exception just for printing logs and immediately re-raise it.
+- Don't catch an exception just to log it and re-raise.
 - Keep error handling proportional to realistic operating conditions. If recovery adds substantial complexity for negligible practical benefit, let the error propagate.
 
 ### Go
 
-- Prefer structured logging via stdlib `slog`, unless the codebase has an established logging setup — then use that.
+- Use the codebase's logging setup if it has one; otherwise use structured logging via stdlib `slog`.
 
 ### Rust
 
 - Prefer clear ownership: start with single ownership or borrowing, and use cheap clones when they simplify the design.
-- In library code, model errors explicitly and define reusable conversions with `#[from]` or `From` so `?` composes naturally. In applications using `anyhow`, use `Context` when it contributes useful diagnostic information.
+- In libraries, model errors explicitly and define reusable `#[from]`/`From` conversions where they let `?` compose. In applications using `anyhow`, add `Context` where it provides useful diagnostics.
